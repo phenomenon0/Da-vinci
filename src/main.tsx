@@ -285,40 +285,75 @@ interface BookPageProps {
 
 const BookPage: React.FC<BookPageProps> = ({ sketch, onDelete, onDownload, side }) => {
   return (
-    <div className={`h-full w-full p-6 flex flex-col ${side === 'left' ? 'border-r-2' : 'border-l-2'} border-[#8b5a2b]`}
+    <div className={`h-full w-full p-8 md:p-12 flex flex-col ${side === 'left' ? 'border-r-4' : 'border-l-4'} border-[#8b5a2b]`}
          style={{
            backgroundColor: '#fdf5e6',
            backgroundImage: `
              linear-gradient(to right, rgba(139, 90, 43, 0.03) 1px, transparent 1px),
              linear-gradient(to bottom, rgba(139, 90, 43, 0.03) 1px, transparent 1px)
            `,
-           backgroundSize: '20px 20px'
+           backgroundSize: '20px 20px',
+           boxShadow: side === 'left'
+             ? 'inset -20px 0 30px -20px rgba(0,0,0,0.2)'
+             : 'inset 20px 0 30px -20px rgba(0,0,0,0.2)'
          }}>
-      <div className="flex-1 flex flex-col">
+      {/* Page header */}
+      <div className="mb-4 border-b-2 border-[#8b5a2b66] pb-3">
+        <h3 className="font-serif text-lg text-[#3e2b1d] italic">
+          {sketch.style}
+        </h3>
+        <p className="font-serif text-xs text-[#8b5a2b] mt-1">
+          {new Date(sketch.timestamp).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          })}
+        </p>
+      </div>
+
+      {/* Main image */}
+      <div className="flex-1 flex items-center justify-center mb-4 border-2 border-[#8b5a2b33] p-2 bg-white/30">
         <img
           src={sketch.imageUrl}
           alt="Sketch"
-          className="w-full flex-1 object-contain mb-4 sepia filter contrast-[0.9] brightness-[0.95]"
-          style={{ maxHeight: '60%' }}
+          className="max-w-full max-h-full object-contain sepia filter contrast-[0.9] brightness-[0.95]"
         />
-        <div className="space-y-2 border-t-2 border-[#8b5a2b66] pt-3">
-          <p className="font-hand text-sm text-[#3e2b1d] line-clamp-3">{sketch.prompt}</p>
-          <p className="font-serif text-xs text-[#8b5a2b] italic">{sketch.style}</p>
-          <p className="font-serif text-xs text-[#8b5a2b]">
-            {new Date(sketch.timestamp).toLocaleDateString()}
-          </p>
-        </div>
       </div>
-      <div className="flex gap-2 mt-3 pt-3 border-t border-[#8b5a2b33]">
+
+      {/* Description section */}
+      <div className="space-y-3 border-t-2 border-[#8b5a2b66] pt-3">
+        <div>
+          <p className="font-serif text-xs text-[#8b5a2b] uppercase tracking-wide mb-1">Original Concept:</p>
+          <p className="font-hand text-sm text-[#3e2b1d] leading-relaxed">{sketch.prompt}</p>
+        </div>
+
+        {sketch.generatedPrompt && (
+          <div>
+            <p className="font-serif text-xs text-[#8b5a2b] uppercase tracking-wide mb-1">Technical Notes:</p>
+            <p className="font-serif text-xs text-[#5c4033] leading-relaxed line-clamp-4 italic opacity-80">
+              {sketch.generatedPrompt.substring(0, 200)}...
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Action buttons */}
+      <div className="flex gap-2 mt-4 pt-4 border-t border-[#8b5a2b33]">
         <button
-          onClick={() => onDownload(sketch.imageUrl)}
-          className="flex-1 px-3 py-2 text-xs border border-[#8b5a2b] text-[#5c4033] hover:bg-[#8b5a2b11] font-davinci transition-colors"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDownload(sketch.imageUrl);
+          }}
+          className="flex-1 px-4 py-2 text-sm border-2 border-[#8b5a2b] text-[#5c4033] hover:bg-[#8b5a2b11] font-serif transition-colors"
         >
           Download
         </button>
         <button
-          onClick={() => onDelete(sketch.id)}
-          className="flex-1 px-3 py-2 text-xs border border-red-800 text-red-900 hover:bg-red-900/10 font-davinci transition-colors"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(sketch.id);
+          }}
+          className="flex-1 px-4 py-2 text-sm border-2 border-red-800 text-red-900 hover:bg-red-900/10 font-serif transition-colors"
         >
           Delete
         </button>
@@ -346,27 +381,27 @@ const Notebook: React.FC<NotebookProps> = ({ sketches, onDelete, onDownload }) =
 
   const totalPages = pages.length;
 
-  const flipToNext = () => {
+  const flipToNext = useCallback(() => {
     if (currentPage < totalPages - 1 && !isFlipping) {
       setFlipDirection('forward');
       setIsFlipping(true);
       setTimeout(() => {
         setCurrentPage(prev => prev + 1);
         setIsFlipping(false);
-      }, 600);
+      }, 800);
     }
-  };
+  }, [currentPage, totalPages, isFlipping]);
 
-  const flipToPrevious = () => {
+  const flipToPrevious = useCallback(() => {
     if (currentPage > 0 && !isFlipping) {
       setFlipDirection('backward');
       setIsFlipping(true);
       setTimeout(() => {
         setCurrentPage(prev => prev - 1);
         setIsFlipping(false);
-      }, 600);
+      }, 800);
     }
-  };
+  }, [currentPage, isFlipping]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -379,7 +414,7 @@ const Notebook: React.FC<NotebookProps> = ({ sketches, onDelete, onDownload }) =
     };
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [currentPage, isFlipping, totalPages]);
+  }, [flipToNext, flipToPrevious]);
 
   if (sketches.length === 0) {
     return (
@@ -393,41 +428,49 @@ const Notebook: React.FC<NotebookProps> = ({ sketches, onDelete, onDownload }) =
   }
 
   return (
-    <div className="h-full flex flex-col items-center justify-center p-4">
-      {/* Book Container */}
-      <div className="relative" style={{ perspective: '2000px' }}>
+    <div className="fixed inset-0 flex items-center justify-center bg-[#2a2520]" style={{ perspective: '2500px' }}>
+      {/* Book Container - Full Page */}
+      <div className="relative w-full h-full max-w-[95vw] max-h-[90vh] flex items-center justify-center">
         {/* Book */}
         <div className="relative flex shadow-2xl"
              style={{
-               width: '800px',
-               height: '600px',
-               transformStyle: 'preserve-3d'
+               width: '90vw',
+               maxWidth: '1800px',
+               height: '85vh',
+               maxHeight: '900px',
+               transformStyle: 'preserve-3d',
+               filter: 'drop-shadow(0 25px 50px rgba(0,0,0,0.5))'
              }}>
 
           {/* Book Spine/Binding */}
-          <div className="absolute left-1/2 top-0 bottom-0 w-8 -ml-4 bg-gradient-to-r from-[#3e2b1d] via-[#5c4033] to-[#3e2b1d] z-20 shadow-lg"
+          <div className="absolute left-1/2 top-0 bottom-0 w-12 -ml-6 bg-gradient-to-r from-[#3e2b1d] via-[#5c4033] to-[#3e2b1d] z-30 shadow-lg"
                style={{
-                 boxShadow: 'inset 0 0 20px rgba(0,0,0,0.5), 0 0 10px rgba(0,0,0,0.3)'
+                 boxShadow: 'inset 0 0 30px rgba(0,0,0,0.7), 0 0 20px rgba(0,0,0,0.5)',
+                 borderLeft: '2px solid #2a1f1a',
+                 borderRight: '2px solid #2a1f1a'
                }}>
             {/* Binding rings */}
-            {[...Array(5)].map((_, i) => (
+            {[...Array(7)].map((_, i) => (
               <div key={i}
-                   className="absolute left-1/2 w-3 h-3 bg-[#8b5a2b] rounded-full -ml-1.5 border border-[#3e2b1d]"
-                   style={{ top: `${15 + i * 18}%` }}
+                   className="absolute left-1/2 w-4 h-4 bg-[#8b5a2b] rounded-full -ml-2 border-2 border-[#3e2b1d]"
+                   style={{ top: `${10 + i * 13}%` }}
               />
             ))}
           </div>
 
-          {/* Left Page */}
-          <div className="w-1/2 h-full relative"
-               style={{
-                 transformStyle: 'preserve-3d',
-                 transform: isFlipping && flipDirection === 'backward'
-                   ? 'rotateY(-25deg)'
-                   : 'rotateY(0deg)',
-                 transition: 'transform 0.6s ease-in-out',
-                 transformOrigin: 'right center'
-               }}>
+          {/* Left Page with click handler */}
+          <div
+            className="w-1/2 h-full relative cursor-pointer"
+            onClick={flipToPrevious}
+            style={{
+              transformStyle: 'preserve-3d',
+              transform: isFlipping && flipDirection === 'backward'
+                ? 'rotateY(-180deg)'
+                : 'rotateY(0deg)',
+              transition: 'transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1)',
+              transformOrigin: 'right center',
+              backfaceVisibility: 'hidden'
+            }}>
             {pages[currentPage]?.[0] && (
               <BookPage
                 sketch={pages[currentPage][0]!}
@@ -436,18 +479,29 @@ const Notebook: React.FC<NotebookProps> = ({ sketches, onDelete, onDownload }) =
                 side="left"
               />
             )}
+            {/* Hover hint */}
+            {currentPage > 0 && !isFlipping && (
+              <div className="absolute top-4 left-4 opacity-0 hover:opacity-100 transition-opacity pointer-events-none">
+                <div className="bg-[#3e2b1d] text-[#f3e5ab] px-3 py-1 rounded text-xs font-serif">
+                  Click to go back
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Right Page */}
-          <div className="w-1/2 h-full relative"
-               style={{
-                 transformStyle: 'preserve-3d',
-                 transform: isFlipping && flipDirection === 'forward'
-                   ? 'rotateY(25deg)'
-                   : 'rotateY(0deg)',
-                 transition: 'transform 0.6s ease-in-out',
-                 transformOrigin: 'left center'
-               }}>
+          {/* Right Page with click handler */}
+          <div
+            className="w-1/2 h-full relative cursor-pointer"
+            onClick={flipToNext}
+            style={{
+              transformStyle: 'preserve-3d',
+              transform: isFlipping && flipDirection === 'forward'
+                ? 'rotateY(180deg)'
+                : 'rotateY(0deg)',
+              transition: 'transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1)',
+              transformOrigin: 'left center',
+              backfaceVisibility: 'hidden'
+            }}>
             {pages[currentPage]?.[1] && (
               <BookPage
                 sketch={pages[currentPage][1]!}
@@ -456,58 +510,87 @@ const Notebook: React.FC<NotebookProps> = ({ sketches, onDelete, onDownload }) =
                 side="right"
               />
             )}
+            {/* Hover hint */}
+            {currentPage < totalPages - 1 && !isFlipping && (
+              <div className="absolute top-4 right-4 opacity-0 hover:opacity-100 transition-opacity pointer-events-none">
+                <div className="bg-[#3e2b1d] text-[#f3e5ab] px-3 py-1 rounded text-xs font-serif">
+                  Click to continue
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Page turning animation overlay */}
+          {/* Page turning shimmer effect */}
           {isFlipping && (
-            <div className="absolute inset-0 pointer-events-none z-10"
-                 style={{
-                   background: flipDirection === 'forward'
-                     ? 'linear-gradient(to right, transparent 45%, rgba(0,0,0,0.1) 50%, transparent 55%)'
-                     : 'linear-gradient(to left, transparent 45%, rgba(0,0,0,0.1) 50%, transparent 55%)',
-                   animation: 'shimmer 0.6s ease-in-out'
-                 }}
+            <div className="absolute inset-0 pointer-events-none z-20 overflow-hidden">
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: flipDirection === 'forward'
+                    ? 'linear-gradient(to right, transparent 40%, rgba(255,255,255,0.3) 50%, transparent 60%)'
+                    : 'linear-gradient(to left, transparent 40%, rgba(255,255,255,0.3) 50%, transparent 60%)',
+                  animation: 'shimmer 0.8s ease-in-out'
+                }}
+              />
+            </div>
+          )}
+
+          {/* Page curl shadow effect during flip */}
+          {isFlipping && (
+            <div
+              className="absolute top-0 bottom-0 w-1/2 pointer-events-none z-10"
+              style={{
+                [flipDirection === 'forward' ? 'right' : 'left']: '0',
+                background: flipDirection === 'forward'
+                  ? 'linear-gradient(to left, rgba(0,0,0,0.3), transparent)'
+                  : 'linear-gradient(to right, rgba(0,0,0,0.3), transparent)',
+                opacity: 0.5
+              }}
             />
           )}
         </div>
 
-        {/* Navigation Controls */}
-        <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 flex justify-between px-2"
-             style={{ width: '100%', pointerEvents: 'none' }}>
-          <button
-            onClick={flipToPrevious}
-            disabled={currentPage === 0 || isFlipping}
-            className="font-davinci text-4xl text-[#5c4033] hover:text-[#3e2b1d] disabled:opacity-30 disabled:cursor-not-allowed transition-all transform hover:scale-125 active:scale-95 bg-[#f3e5ab] rounded-full w-12 h-12 flex items-center justify-center shadow-lg disabled:hover:scale-100"
-            style={{
-              pointerEvents: 'auto',
-              marginLeft: '-60px'
-            }}
-          >
-            ‹
-          </button>
-          <button
-            onClick={flipToNext}
-            disabled={currentPage >= totalPages - 1 || isFlipping}
-            className="font-davinci text-4xl text-[#5c4033] hover:text-[#3e2b1d] disabled:opacity-30 disabled:cursor-not-allowed transition-all transform hover:scale-125 active:scale-95 bg-[#f3e5ab] rounded-full w-12 h-12 flex items-center justify-center shadow-lg disabled:hover:scale-100"
-            style={{
-              pointerEvents: 'auto',
-              marginRight: '-60px'
-            }}
-          >
-            ›
-          </button>
-        </div>
+        {/* Navigation Buttons */}
+        <button
+          onClick={flipToPrevious}
+          disabled={currentPage === 0 || isFlipping}
+          className="absolute left-4 top-1/2 -translate-y-1/2 font-serif text-5xl text-[#f3e5ab] hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-all transform hover:scale-110 active:scale-95 bg-[#3e2b1d] rounded-full w-16 h-16 flex items-center justify-center shadow-2xl disabled:hover:scale-100 z-40"
+          style={{
+            border: '3px solid #8b5a2b'
+          }}
+        >
+          ‹
+        </button>
+        <button
+          onClick={flipToNext}
+          disabled={currentPage >= totalPages - 1 || isFlipping}
+          className="absolute right-4 top-1/2 -translate-y-1/2 font-serif text-5xl text-[#f3e5ab] hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-all transform hover:scale-110 active:scale-95 bg-[#3e2b1d] rounded-full w-16 h-16 flex items-center justify-center shadow-2xl disabled:hover:scale-100 z-40"
+          style={{
+            border: '3px solid #8b5a2b'
+          }}
+        >
+          ›
+        </button>
 
         {/* Page Counter */}
-        <div className="text-center mt-6 font-hand text-[#5c4033] text-lg">
-          Page {currentPage * 2 + 1}-{Math.min(currentPage * 2 + 2, sketches.length)} of {sketches.length}
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center bg-[#3e2b1d] px-6 py-2 rounded-full shadow-lg z-40">
+          <p className="font-serif text-[#f3e5ab] text-sm">
+            Page {currentPage * 2 + 1}-{Math.min(currentPage * 2 + 2, sketches.length)} of {sketches.length}
+          </p>
+        </div>
+
+        {/* Keyboard hints */}
+        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 text-center text-xs text-[#8b5a2b] font-serif opacity-60">
+          Use arrow keys ← → or click pages to navigate
         </div>
       </div>
 
-      {/* Keyboard hints */}
-      <div className="mt-4 text-center text-xs text-[#8b5a2b] font-serif opacity-70">
-        Use arrow keys ← → to flip pages
-      </div>
+      <style>{`
+        @keyframes shimmer {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
+        }
+      `}</style>
     </div>
   );
 };
@@ -827,7 +910,7 @@ const App: React.FC = () => {
                   {/* Overlay for actions */}
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
                      <button
-                      onClick={handleDownload}
+                      onClick={() => handleDownload()}
                       className="bg-[#f3e5ab] text-[#3e2b1d] px-4 py-2 font-davinci rounded hover:bg-white transition-colors"
                      >
                        Download Sketch
