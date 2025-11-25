@@ -246,7 +246,7 @@ interface ParchmentProps {
 
 const Parchment: React.FC<ParchmentProps> = ({ children, className = '' }) => {
   return (
-    <div className={`relative p-8 md:p-12 shadow-2xl rounded-sm overflow-hidden ${className}`}
+    <div className={`relative p-4 sm:p-6 md:p-8 lg:p-12 shadow-2xl rounded-sm overflow-hidden ${className}`}
          style={{
            backgroundColor: '#f3e5ab', // Base parchment color
            backgroundImage: `
@@ -285,7 +285,7 @@ interface BookPageProps {
 
 const BookPage: React.FC<BookPageProps> = ({ sketch, onDelete, onDownload, side }) => {
   return (
-    <div className={`h-full w-full p-6 flex flex-col ${side === 'left' ? 'border-r-2' : 'border-l-2'} border-[#8b5a2b]`}
+    <div className={`h-full w-full p-2 sm:p-4 md:p-6 flex flex-col ${side === 'left' ? 'border-r-2' : 'border-l-2'} border-[#8b5a2b]`}
          style={{
            backgroundColor: '#fdf5e6',
            backgroundImage: `
@@ -301,24 +301,24 @@ const BookPage: React.FC<BookPageProps> = ({ sketch, onDelete, onDownload, side 
           className="w-full flex-1 object-contain mb-4 sepia filter contrast-[0.9] brightness-[0.95]"
           style={{ maxHeight: '60%' }}
         />
-        <div className="space-y-2 border-t-2 border-[#8b5a2b66] pt-3">
-          <p className="font-hand text-sm text-[#3e2b1d] line-clamp-3">{sketch.prompt}</p>
-          <p className="font-serif text-xs text-[#8b5a2b] italic">{sketch.style}</p>
-          <p className="font-serif text-xs text-[#8b5a2b]">
+        <div className="space-y-1 sm:space-y-2 border-t-2 border-[#8b5a2b66] pt-2 sm:pt-3">
+          <p className="font-hand text-xs sm:text-sm text-[#3e2b1d] line-clamp-2 sm:line-clamp-3">{sketch.prompt}</p>
+          <p className="font-serif text-[10px] sm:text-xs text-[#8b5a2b] italic">{sketch.style}</p>
+          <p className="font-serif text-[10px] sm:text-xs text-[#8b5a2b]">
             {new Date(sketch.timestamp).toLocaleDateString()}
           </p>
         </div>
       </div>
-      <div className="flex gap-2 mt-3 pt-3 border-t border-[#8b5a2b33]">
+      <div className="flex gap-1 sm:gap-2 mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-[#8b5a2b33]">
         <button
           onClick={() => onDownload(sketch.imageUrl)}
-          className="flex-1 px-3 py-2 text-xs border border-[#8b5a2b] text-[#5c4033] hover:bg-[#8b5a2b11] font-davinci transition-colors"
+          className="flex-1 px-2 sm:px-3 py-1 sm:py-2 text-[10px] sm:text-xs border border-[#8b5a2b] text-[#5c4033] hover:bg-[#8b5a2b11] font-davinci transition-colors"
         >
           Download
         </button>
         <button
           onClick={() => onDelete(sketch.id)}
-          className="flex-1 px-3 py-2 text-xs border border-red-800 text-red-900 hover:bg-red-900/10 font-davinci transition-colors"
+          className="flex-1 px-2 sm:px-3 py-1 sm:py-2 text-[10px] sm:text-xs border border-red-800 text-red-900 hover:bg-red-900/10 font-davinci transition-colors"
         >
           Delete
         </button>
@@ -393,14 +393,12 @@ const Notebook: React.FC<NotebookProps> = ({ sketches, onDelete, onDownload }) =
   }
 
   return (
-    <div className="h-full flex flex-col items-center justify-center p-4">
+    <div className="h-full flex flex-col items-center justify-center p-2 sm:p-4">
       {/* Book Container */}
-      <div className="relative" style={{ perspective: '2000px' }}>
+      <div className="relative w-full max-w-6xl" style={{ perspective: '2000px' }}>
         {/* Book */}
-        <div className="relative flex shadow-2xl"
+        <div className="relative flex shadow-2xl w-full aspect-[4/3] max-h-[80vh]"
              style={{
-               width: '800px',
-               height: '600px',
                transformStyle: 'preserve-3d'
              }}>
 
@@ -477,10 +475,10 @@ const Notebook: React.FC<NotebookProps> = ({ sketches, onDelete, onDownload }) =
           <button
             onClick={flipToPrevious}
             disabled={currentPage === 0 || isFlipping}
-            className="font-davinci text-4xl text-[#5c4033] hover:text-[#3e2b1d] disabled:opacity-30 disabled:cursor-not-allowed transition-all transform hover:scale-125 active:scale-95 bg-[#f3e5ab] rounded-full w-12 h-12 flex items-center justify-center shadow-lg disabled:hover:scale-100"
+            className="font-davinci text-2xl sm:text-3xl md:text-4xl text-[#5c4033] hover:text-[#3e2b1d] disabled:opacity-30 disabled:cursor-not-allowed transition-all transform hover:scale-125 active:scale-95 bg-[#f3e5ab] rounded-full w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 flex items-center justify-center shadow-lg disabled:hover:scale-100"
             style={{
               pointerEvents: 'auto',
-              marginLeft: '-60px'
+              marginLeft: '-16px'
             }}
           >
             ‹
@@ -488,10 +486,10 @@ const Notebook: React.FC<NotebookProps> = ({ sketches, onDelete, onDownload }) =
           <button
             onClick={flipToNext}
             disabled={currentPage >= totalPages - 1 || isFlipping}
-            className="font-davinci text-4xl text-[#5c4033] hover:text-[#3e2b1d] disabled:opacity-30 disabled:cursor-not-allowed transition-all transform hover:scale-125 active:scale-95 bg-[#f3e5ab] rounded-full w-12 h-12 flex items-center justify-center shadow-lg disabled:hover:scale-100"
+            className="font-davinci text-2xl sm:text-3xl md:text-4xl text-[#5c4033] hover:text-[#3e2b1d] disabled:opacity-30 disabled:cursor-not-allowed transition-all transform hover:scale-125 active:scale-95 bg-[#f3e5ab] rounded-full w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 flex items-center justify-center shadow-lg disabled:hover:scale-100"
             style={{
               pointerEvents: 'auto',
-              marginRight: '-60px'
+              marginRight: '-16px'
             }}
           >
             ›
@@ -499,7 +497,7 @@ const Notebook: React.FC<NotebookProps> = ({ sketches, onDelete, onDownload }) =
         </div>
 
         {/* Page Counter */}
-        <div className="text-center mt-6 font-hand text-[#5c4033] text-lg">
+        <div className="text-center mt-2 sm:mt-4 md:mt-6 font-hand text-[#5c4033] text-sm sm:text-base md:text-lg">
           Page {currentPage * 2 + 1}-{Math.min(currentPage * 2 + 2, sketches.length)} of {sketches.length}
         </div>
       </div>
@@ -525,7 +523,7 @@ const InkButton: React.FC<InkButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseClasses = "relative px-6 py-3 font-davinci text-xl tracking-wider transition-all duration-300 transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed group";
+  const baseClasses = "relative px-4 sm:px-6 py-2 sm:py-3 font-davinci text-base sm:text-lg md:text-xl tracking-wider transition-all duration-300 transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed group";
 
   const variants = {
     primary: "text-[#3e2b1d] border-2 border-[#5c4033] hover:bg-[#5c4033] hover:text-[#f3e5ab]",
@@ -696,53 +694,62 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className="h-screen bg-[#2a2520] p-2 md:p-4 flex justify-center overflow-hidden">
-      <div className="max-w-full w-full h-full flex flex-col">
+    <div className="h-screen flex flex-col overflow-hidden">
+      {/* Navigation Bar */}
+      <div className="flex gap-2 sm:gap-4 p-2 sm:p-4 justify-center bg-[#2a2520] z-10">
+        <InkButton
+          variant={viewMode === 'create' ? 'primary' : 'secondary'}
+          onClick={() => setViewMode('create')}
+        >
+          Create New
+        </InkButton>
+        <InkButton
+          variant={viewMode === 'gallery' ? 'primary' : 'secondary'}
+          onClick={() => setViewMode('gallery')}
+        >
+          Gallery ({savedSketches.length})
+        </InkButton>
+      </div>
 
-        {/* Navigation Bar */}
-        <div className="flex gap-4 mb-4 justify-center">
-          <InkButton
-            variant={viewMode === 'create' ? 'primary' : 'secondary'}
-            onClick={() => setViewMode('create')}
-          >
-            Create New
-          </InkButton>
-          <InkButton
-            variant={viewMode === 'gallery' ? 'primary' : 'secondary'}
-            onClick={() => setViewMode('gallery')}
-          >
-            Gallery ({savedSketches.length})
-          </InkButton>
+      {/* Gallery View - Fullscreen with Graph Paper */}
+      {viewMode === 'gallery' && (
+        <div className="flex-1 overflow-hidden"
+             style={{
+               backgroundColor: '#f3e5ab',
+               backgroundImage: `
+                 linear-gradient(to right, rgba(0,0,0,0.05) 1px, transparent 1px),
+                 linear-gradient(to bottom, rgba(0,0,0,0.05) 1px, transparent 1px),
+                 radial-gradient(circle, rgba(139, 69, 19, 0.05) 1px, transparent 1px)
+               `,
+               backgroundSize: '40px 40px, 40px 40px, 4px 4px',
+               boxShadow: 'inset 0 0 120px rgba(88, 59, 30, 0.2)'
+             }}>
+          <Notebook
+            sketches={savedSketches}
+            onDelete={handleDeleteSketch}
+            onDownload={handleDownload}
+          />
         </div>
+      )}
 
-        {/* Gallery View - Notebook Style */}
-        {viewMode === 'gallery' && (
-          <div className="flex-1 overflow-hidden flex items-center justify-center">
-            <Notebook
-              sketches={savedSketches}
-              onDelete={handleDeleteSketch}
-              onDownload={handleDownload}
-            />
-          </div>
-        )}
-
-        {/* Create View */}
-        {viewMode === 'create' && (
-          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 overflow-hidden">
+      {/* Create View */}
+      {viewMode === 'create' && (
+        <div className="flex-1 bg-[#2a2520] p-2 sm:p-4 overflow-hidden">
+          <div className="h-full grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-4">
 
             {/* Left Column: Input */}
-            <div className="flex flex-col h-full">
-              <Parchment className="flex-1 h-full overflow-auto">
-                <header className="mb-6 border-b border-[#8b5a2b33] pb-4">
-                  <h1 className="text-4xl font-davinci text-[#3e2b1d]">The Notebook</h1>
-                  <p className="text-[#5c4033] font-hand text-xl mt-1">Describe your invention or idea...</p>
+            <div className="flex flex-col h-full min-h-0">
+              <Parchment className="flex-1 overflow-auto">
+                <header className="mb-4 sm:mb-6 border-b border-[#8b5a2b33] pb-3 sm:pb-4">
+                  <h1 className="text-2xl sm:text-3xl md:text-4xl font-davinci text-[#3e2b1d]">The Notebook</h1>
+                  <p className="text-[#5c4033] font-hand text-base sm:text-lg md:text-xl mt-1">Describe your invention or idea...</p>
                 </header>
 
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               <div>
-                <label className="block font-davinci text-lg text-[#3e2b1d] mb-2">Subject Matter</label>
+                <label className="block font-davinci text-base sm:text-lg text-[#3e2b1d] mb-2">Subject Matter</label>
                 <textarea
-                  className="w-full h-40 bg-transparent border-2 border-[#8b5a2b] p-4 font-hand text-xl text-[#2a2520] placeholder-[#8b5a2b88] focus:outline-none focus:border-[#3e2b1d] focus:ring-0 resize-none rounded-sm"
+                  className="w-full h-32 sm:h-40 bg-transparent border-2 border-[#8b5a2b] p-3 sm:p-4 font-hand text-base sm:text-lg md:text-xl text-[#2a2520] placeholder-[#8b5a2b88] focus:outline-none focus:border-[#3e2b1d] focus:ring-0 resize-none rounded-sm"
                   placeholder="E.g. A flying machine that uses the principles of a bat's wing structure to glide through the air..."
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
@@ -750,13 +757,13 @@ const App: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-davinci text-lg text-[#3e2b1d] mb-2">Artistic Direction</label>
-                <div className="grid grid-cols-2 gap-3">
+                <label className="block font-davinci text-base sm:text-lg text-[#3e2b1d] mb-2">Artistic Direction</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                   {Object.entries(DiagramStyle).map(([key, value]) => (
                     <button
                       key={key}
                       onClick={() => setSelectedStyle(value)}
-                      className={`p-3 text-left font-serif text-sm border transition-all ${
+                      className={`p-2 sm:p-3 text-left font-serif text-xs sm:text-sm border transition-all ${
                         selectedStyle === value
                           ? 'bg-[#5c4033] text-[#f3e5ab] border-[#3e2b1d]'
                           : 'bg-transparent text-[#5c4033] border-[#8b5a2b66] hover:border-[#8b5a2b]'
@@ -768,7 +775,7 @@ const App: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 flex justify-end">
+              <div className="pt-2 sm:pt-4 flex justify-end">
                 <InkButton
                   onClick={handleGenerate}
                   isLoading={state.status === 'generating_prompt' || state.status === 'generating_image'}
@@ -789,28 +796,28 @@ const App: React.FC = () => {
         </div>
 
         {/* Right Column: Output */}
-        <div className="flex flex-col h-full">
-          <Parchment className="h-full flex flex-col justify-center items-center relative">
+        <div className="flex flex-col h-full min-h-0">
+          <Parchment className="flex-1 flex flex-col justify-center items-center relative">
             {state.status === 'idle' && (
               <div className="text-center opacity-50">
-                <div className="w-24 h-24 mx-auto border-4 border-[#8b5a2b] rounded-full flex items-center justify-center mb-4">
-                  <span className="font-davinci text-4xl text-[#8b5a2b]">?</span>
+                <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 mx-auto border-2 sm:border-4 border-[#8b5a2b] rounded-full flex items-center justify-center mb-3 sm:mb-4">
+                  <span className="font-davinci text-2xl sm:text-3xl md:text-4xl text-[#8b5a2b]">?</span>
                 </div>
-                <p className="font-davinci text-xl text-[#8b5a2b]">Awaiting your input...</p>
+                <p className="font-davinci text-base sm:text-lg md:text-xl text-[#8b5a2b]">Awaiting your input...</p>
               </div>
             )}
 
             {(state.status === 'generating_prompt' || state.status === 'generating_image') && (
               <div className="text-center">
-                 <div className="animate-pulse mb-6">
+                 <div className="animate-pulse mb-4 sm:mb-6">
                     {/* Simple geometric drawing animation */}
-                    <svg width="100" height="100" viewBox="0 0 100 100" className="mx-auto text-[#5c4033]">
+                    <svg width="80" height="80" viewBox="0 0 100 100" className="mx-auto text-[#5c4033] sm:w-[100px] sm:h-[100px]">
                       <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="2" fill="none" className="animate-[spin_4s_linear_infinite]" />
                       <rect x="27" y="27" width="46" height="46" stroke="currentColor" strokeWidth="2" fill="none" className="animate-[spin_3s_reverse_infinite]" />
                       <path d="M50 10 L90 90 L10 90 Z" stroke="currentColor" strokeWidth="2" fill="none" className="animate-[spin_5s_linear_infinite]" />
                     </svg>
                  </div>
-                 <p className="font-hand text-2xl text-[#3e2b1d]">
+                 <p className="font-hand text-lg sm:text-xl md:text-2xl text-[#3e2b1d]">
                    {state.status === 'generating_prompt' ? "Analyzing the structure..." : "Inking the parchment..."}
                  </p>
               </div>
@@ -818,25 +825,25 @@ const App: React.FC = () => {
 
             {state.status === 'completed' && state.imageUrl && (
               <div className="w-full h-full flex flex-col">
-                <div className="relative group flex-1 flex items-center justify-center overflow-hidden border-4 border-double border-[#5c4033] p-2 bg-[#fdf5e6]">
+                <div className="relative group flex-1 flex items-center justify-center overflow-hidden border-2 sm:border-4 border-double border-[#5c4033] p-1 sm:p-2 bg-[#fdf5e6]">
                   <img
                     src={state.imageUrl}
                     alt="Generated Da Vinci Diagram"
                     className="max-w-full max-h-full object-contain sepia filter contrast-[0.9] brightness-[0.95]"
                   />
                   {/* Overlay for actions */}
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 sm:gap-4">
                      <button
                       onClick={handleDownload}
-                      className="bg-[#f3e5ab] text-[#3e2b1d] px-4 py-2 font-davinci rounded hover:bg-white transition-colors"
+                      className="bg-[#f3e5ab] text-[#3e2b1d] px-3 sm:px-4 py-2 text-sm sm:text-base font-davinci rounded hover:bg-white transition-colors"
                      >
                        Download Sketch
                      </button>
                   </div>
                 </div>
 
-                <div className="mt-4 border-t border-[#8b5a2b33] pt-2">
-                  <p className="font-davinci text-[#5c4033] text-sm opacity-70">
+                <div className="mt-2 sm:mt-4 border-t border-[#8b5a2b33] pt-2">
+                  <p className="font-davinci text-[#5c4033] text-xs sm:text-sm opacity-70">
                     Figure 1.1: Automated Visualization
                   </p>
                 </div>
@@ -845,10 +852,10 @@ const App: React.FC = () => {
           </Parchment>
         </div>
 
-      </div>
-    )}
+          </div>
+        </div>
+      )}
 
-      </div>
     </div>
   );
 };
